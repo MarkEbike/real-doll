@@ -287,3 +287,4 @@ If continuing implementation, the most valuable next steps are:
 3. Design the real order + payment flow.
 4. Add admin-safe content and catalog management workflow.
 5. Remove remaining hardcoded/fallback production-sensitive config.
+# real-doll
