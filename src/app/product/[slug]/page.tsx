@@ -2,7 +2,7 @@ import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { allProducts } from '@/lib/data'
-import { mapProductRecord } from '@/lib/catalog'
+import { mapProductRecord, mapStaticProductRecord } from '@/lib/catalog'
 import ProductDetailClient from './ProductDetailClient'
 
 interface Props {
@@ -65,5 +65,5 @@ export default async function ProductPage({ params }: Props) {
   const product = allProducts.find((p) => p.slug === slug)
   if (!product) notFound()
 
-  return <ProductDetailClient product={product} />
+  return <ProductDetailClient product={mapStaticProductRecord(product)} />
 }

@@ -6,6 +6,7 @@ import {
   productPriceTiers,
   productSpecs,
 } from '@/lib/data';
+import type { PriceTier, SpecItem } from '@/lib/data';
 
 export type CatalogCategory =
   | 'silicone-dolls'
@@ -31,8 +32,8 @@ export type CatalogProduct = {
   limited: boolean;
   image: string;
   gallery: string[];
-  specs: unknown[];
-  priceTiers: unknown[];
+  specs: SpecItem[];
+  priceTiers: PriceTier[];
 };
 
 type ProductRecord = {
@@ -94,8 +95,8 @@ export function mapProductRecord(record: ProductRecord): CatalogProduct {
     limited: record.limited ?? staticProduct?.limited ?? false,
     image,
     gallery: galleryFromApi.length > 0 ? galleryFromApi : galleryFromStatic.length > 0 ? galleryFromStatic : image ? [image] : [],
-    specs: record.specs || productSpecs[record.slug] || [],
-    priceTiers: record.price_tiers || productPriceTiers[record.slug] || [],
+    specs: (record.specs as SpecItem[] | undefined) || productSpecs[record.slug] || [],
+    priceTiers: (record.price_tiers as PriceTier[] | undefined) || productPriceTiers[record.slug] || [],
   };
 }
 
@@ -105,4 +106,24 @@ export function getStaticCatalogProducts() {
 
 export function getStaticCategory(slug: string) {
   return productCategories.find((category) => category.slug === slug);
+}
+
+export function mapStaticProductRecord(record: {
+  slug: string;
+  name: string;
+  price: number;
+  category: string;
+  material?: string;
+  height?: string;
+  sizing?: string;
+  description: string;
+  features?: string[];
+  rating?: number;
+  reviewCount?: number;
+  stockStatus?: string;
+  isNew?: boolean;
+  limited?: boolean;
+  originalPrice?: number;
+}) {
+  return mapProductRecord(record as ProductRecord);
 }
