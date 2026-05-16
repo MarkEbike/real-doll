@@ -4,9 +4,15 @@ import { cinzel } from '@/lib/font';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ProductCard from '@/components/ProductCard';
+import type { CatalogProduct } from '@/lib/catalog';
 
+type Category = {
+  slug: string;
+  name: string;
+  description?: string | null;
+};
 
-export default function CategoryClient({ cat, items }: { cat: any; items: any[] }) {
+export default function CategoryClient({ cat, items }: { cat: Category; items: CatalogProduct[] }) {
   return (
     <>
       <Header />
@@ -18,7 +24,7 @@ export default function CategoryClient({ cat, items }: { cat: any; items: any[] 
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {items.map((p: any) => <ProductCard key={p.slug} {...p} />)}
+            {items.map((product) => <ProductCard key={product.slug} {...product} />)}
           </div>
         </div>
 

@@ -1,18 +1,63 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { cinzel } from '@/lib/font';
 import AgeGate from '@/components/AgeGate';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ProductCard from '@/components/ProductCard';
-import { products, lingerieProducts, toyProducts, faqs } from '@/lib/data';
+import { products as staticProducts, lingerieProducts as staticLingerie, toyProducts as staticToys, faqs } from '@/lib/data';
 import { useT } from '@/lib/i18n/language-provider';
+import { productImages } from '@/lib/data';
+
+function mapProduct(p: any) {
+  return {
+    slug: p.slug,
+    name: p.name,
+    price: p.price,
+    originalPrice: p.original_price || p.originalPrice,
+    category: p.category,
+    material: p.material,
+    height: p.height,
+    description: p.description,
+    features: p.features || [],
+    rating: p.rating || 0,
+    reviewCount: p.review_count || p.reviewCount || 0,
+    stockStatus: p.stock_status || p.stockStatus || 'in_stock',
+    isNew: p.is_new || p.isNew || false,
+    limited: p.limited || false,
+    sizing: p.sizing,
+    images: (productImages as any)[p.slug],
+  };
+}
 
 export default function HomePage() {
   const [ageVerified, setAgeVerified] = useState(false);
   const [activeFilter, setActiveFilter] = useState('All');
+  const [apiProducts, setApiProducts] = useState<any[] | null>(null);
   const { t } = useT();
+
+  useEffect(() => {
+    fetch('/api/products?limit=50')
+      .then(r => r.json())
+      .then(d => {
+        if (d.success && d.data?.length > 0) {
+          setApiProducts(d.data.map(mapProduct));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  // Use API data if available, otherwise fall back to static
+  const sourceProducts = apiProducts
+    ? apiProducts.filter((p: any) => p.category === 'silicone-dolls' || p.category === 'tpe-dolls')
+    : staticProducts;
+  const sourceLingerie = apiProducts
+    ? apiProducts.filter((p: any) => p.category === 'lingerie')
+    : staticLingerie;
+  const sourceToys = apiProducts
+    ? apiProducts.filter((p: any) => p.category === 'adult-toys')
+    : staticToys;
 
   if (!ageVerified) {
     return <AgeGate onEnter={() => setAgeVerified(true)} />;
@@ -27,13 +72,13 @@ export default function HomePage() {
     Limited: t.product.limited,
   };
   const filters = Object.keys(filterLabels);
-  const allItems = [...products, ...lingerieProducts, ...toyProducts];
+  const allItems = [...sourceProducts, ...sourceLingerie, ...sourceToys];
 
   const filteredProducts = activeFilter === 'All' ? allItems
-    : activeFilter === 'Silicone' ? products.filter(p => p.category === 'silicone-dolls')
-    : activeFilter === 'TPE' ? products.filter(p => p.category === 'tpe-dolls')
-    : activeFilter === 'Lingerie' ? lingerieProducts
-    : activeFilter === 'Adult Toys' ? toyProducts
+    : activeFilter === 'Silicone' ? sourceProducts.filter((p: any) => p.category === 'silicone-dolls')
+    : activeFilter === 'TPE' ? sourceProducts.filter((p: any) => p.category === 'tpe-dolls')
+    : activeFilter === 'Lingerie' ? sourceLingerie
+    : activeFilter === 'Adult Toys' ? sourceToys
     : allItems.filter((p: any) => p.limited);
 
   const featureCards = [
@@ -262,6 +307,18 @@ export default function HomePage() {
                   </li>
                 </ul>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ===== AS SEEN IN ===== */}
+        <section className="py-16 px-6">
+          <div className="max-w-5xl mx-auto text-center">
+            <p className="text-[10px] tracking-[0.4em] text-zinc-600 uppercase mb-8">{t.home.asSeenIn}</p>
+            <div className="grid grid-cols-3 md:grid-cols-5 gap-8 items-center justify-items-center opacity-40">
+              {['The Doll Forum', 'Silicon Wives', 'Realistic Love', 'Doll Magazine', 'Artful Pleasure'].map((name) => (
+                <span key={name} className={`${cinzel.className} text-xs tracking-[0.2em] text-zinc-500 whitespace-nowrap`}>{name}</span>
+              ))}
             </div>
           </div>
         </section>

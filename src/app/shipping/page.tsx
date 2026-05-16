@@ -1,6 +1,8 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { cinzel } from '@/lib/font';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
 
 
 export const metadata: Metadata = {
@@ -29,14 +31,9 @@ const privacyPoints = [
 export default function ShippingPage() {
   return (
     <div className="min-h-screen bg-black text-white">
-      <header className="fixed top-0 left-0 right-0 z-50 glass">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="/" className={`${cinzel.className} text-lg tracking-[0.3em] gold-text`}>REAL-DOLL</Link>
-          <Link href="/" className="text-xs tracking-[0.2em] text-zinc-400 hover:text-gold-light transition-colors uppercase">← Back</Link>
-        </div>
-      </header>
+      <Header />
 
-      <main className="pt-24 min-h-screen">
+      <main className="pt-32 min-h-screen">
         <div className="max-w-4xl mx-auto px-6 py-12">
           <div className="text-center mb-16">
             <h1 className={`${cinzel.className} text-4xl md:text-6xl gold-text mb-6`}>Shipping & Privacy</h1>
@@ -78,12 +75,7 @@ export default function ShippingPage() {
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-white/5 bg-black/95">
-        <div className="max-w-7xl mx-auto px-6 py-8 text-center">
-          <p className="text-[10px] text-zinc-600">© 2026 REAL-DOLL. All rights reserved.</p>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

@@ -1,10 +1,11 @@
 'use client';
 
-import { productImages, allProducts } from '@/lib/data';
+import { allProducts, productImages } from '@/lib/data';
 import Link from 'next/link';
 import { cinzel } from '@/lib/font';
 import { useCart, useWishlist } from '@/lib/cart-context';
 import { useT } from '@/lib/i18n/language-provider';
+import type { CatalogProduct } from '@/lib/catalog';
 
 
 interface ProductCardProps {
@@ -16,6 +17,7 @@ interface ProductCardProps {
   height?: string;
   sizing?: string;
   image?: string;
+  gallery?: string[];
   limited?: boolean;
   hot?: boolean;
   bestseller?: boolean;
@@ -48,18 +50,19 @@ function renderStars(rating: number) {
 
 export default function ProductCard({
   name, slug, price, category, material, height, sizing, limited, hot, bestseller, premium, isNew,
-  rating, reviewCount, stockStatus, originalPrice,
+  rating, reviewCount, stockStatus, originalPrice, image, gallery,
 }: ProductCardProps) {
   const { addItem, isInCart } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
   const { t } = useT();
-  const product = allProducts.find((p) => p.slug === slug);
+  const product = allProducts.find((p) => p.slug === slug) as Partial<CatalogProduct> | undefined;
 
   // Use data from the product object if not provided directly
-  const resolvedRating = rating ?? (product as any)?.rating ?? 0;
-  const resolvedReviewCount = reviewCount ?? (product as any)?.reviewCount ?? 0;
-  const resolvedStockStatus = stockStatus ?? (product as any)?.stockStatus;
-  const resolvedOriginalPrice = originalPrice ?? (product as any)?.originalPrice;
+  const resolvedRating = rating ?? product?.rating ?? 0;
+  const resolvedReviewCount = reviewCount ?? product?.reviewCount ?? 0;
+  const resolvedStockStatus = stockStatus ?? product?.stockStatus;
+  const resolvedOriginalPrice = originalPrice ?? product?.originalPrice;
+  const resolvedImage = image || gallery?.[0] || productImages[slug] || '';
 
   const hasSale = !!resolvedOriginalPrice;
   const badge = hasSale ? 'SALE' : limited ? 'LIMITED' : hot ? 'HOT' : bestseller ? 'BESTSELLER' : premium ? 'PREMIUM' : isNew ? 'NEW' : null;
@@ -71,13 +74,13 @@ export default function ProductCard({
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    addItem({ slug, name, price, image: productImages[slug], category, material, height, sizing });
+    addItem({ slug, name, price, image: resolvedImage, category, material, height, sizing });
   };
 
   const handleToggleWishlist = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    toggleWishlist({ slug, name, price, image: productImages[slug], category });
+    toggleWishlist({ slug, name, price, image: resolvedImage, category });
   };
 
   return (
@@ -87,7 +90,7 @@ export default function ProductCard({
           {/* Image area */}
           <div className="aspect-[3/4] bg-zinc-800/30 relative overflow-hidden flex items-center justify-center">
             <img
-              src={productImages[slug] || ''}
+              src={resolvedImage}
               alt={name}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
               loading="lazy"

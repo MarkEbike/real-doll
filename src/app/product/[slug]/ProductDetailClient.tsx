@@ -8,27 +8,31 @@ import { productImages, productGalleries, productSpecs, productPriceTiers } from
 import type { SpecItem, PriceTier } from '@/lib/data';
 import { useCart, useWishlist } from '@/lib/cart-context';
 import Link from 'next/link';
+import type { CatalogProduct } from '@/lib/catalog';
 
 
-interface Product {
-  slug: string; name: string; price: number; category: string;
-  material: string; height?: string; sizing?: string; size?: string;
-  description: string; features?: string[]; limited?: boolean;
-}
+type ProductDetail = CatalogProduct & {
+  size?: string;
+  specs?: SpecItem[];
+  priceTiers?: PriceTier[];
+};
 
-export default function ProductDetailClient({ product }: { product: Product }) {
+export default function ProductDetailClient({ product }: { product: ProductDetail }) {
   const { addItem, isInCart } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
   const isLingerie = product.category === 'lingerie';
   const isToy = product.category === 'adult-toys';
-  const isDoll = !isLingerie && !isToy;
 
   // ─── Gallery state ────────────────────────────────────
-  const galleries = productGalleries[product.slug] || [productImages[product.slug] || ''];
+  const galleries = product.gallery?.length
+    ? product.gallery
+    : productGalleries[product.slug] || [productImages[product.slug] || ''];
   const [activeImage, setActiveImage] = useState(0);
 
   // ─── Price tier state ─────────────────────────────────
-  const tiers = productPriceTiers[product.slug] || [];
+  const tiers = (product.priceTiers as PriceTier[] | undefined)?.length
+    ? (product.priceTiers as PriceTier[])
+    : productPriceTiers[product.slug] || [];
   const [activeTier, setActiveTier] = useState<number>(
     tiers.findIndex((t) => t.popular) >= 0 ? tiers.findIndex((t) => t.popular) : 0
   );
@@ -36,7 +40,9 @@ export default function ProductDetailClient({ product }: { product: Product }) {
   const displayPrice = currentTier?.price || product.price;
 
   // ─── Spec categories ──────────────────────────────────
-  const specs = productSpecs[product.slug] || [];
+  const specs = (product.specs as SpecItem[] | undefined)?.length
+    ? (product.specs as SpecItem[])
+    : productSpecs[product.slug] || [];
   const materialSpecs = specs.filter((s) => s.category === 'material');
   const measurementSpecs = specs.filter((s) => s.category === 'measurements');
   const featureSpecs = specs.filter((s) => s.category === 'features');
@@ -47,7 +53,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
       slug: product.slug,
       name: currentTier ? `${product.name} (${currentTier.label})` : product.name,
       price: displayPrice,
-      image: productImages[product.slug],
+      image: product.image || productImages[product.slug],
       category: product.category,
       material: product.material,
       height: product.height,
@@ -91,7 +97,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
 
                 {/* Wishlist button */}
                 <button
-                  onClick={() => toggleWishlist({ slug: product.slug, name: product.name, price: displayPrice, image: productImages[product.slug], category: product.category })}
+                  onClick={() => toggleWishlist({ slug: product.slug, name: product.name, price: displayPrice, image: product.image || productImages[product.slug], category: product.category })}
                   className={`absolute top-4 right-4 w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 ${
                     isWishlisted(product.slug)
                       ? 'bg-gold/20 text-gold-light'

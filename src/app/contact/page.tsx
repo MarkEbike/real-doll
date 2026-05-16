@@ -1,7 +1,8 @@
 import { Metadata } from 'next';
-import Link from 'next/link';
 import { cinzel } from '@/lib/font';
-
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+import ContactForm from '@/components/ContactForm';
 
 export const metadata: Metadata = {
   title: 'Contact REAL-DOLL | Concierge',
@@ -11,14 +12,9 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <div className="min-h-screen bg-black text-white">
-      <header className="fixed top-0 left-0 right-0 z-50 glass">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="/" className={`${cinzel.className} text-lg tracking-[0.3em] gold-text`}>REAL-DOLL</Link>
-          <Link href="/" className="text-xs tracking-[0.2em] text-zinc-400 hover:text-gold-light transition-colors uppercase">← Back</Link>
-        </div>
-      </header>
+      <Header />
 
-      <main className="pt-24 min-h-screen">
+      <main className="pt-32 min-h-screen">
         <div className="max-w-4xl mx-auto px-6 py-12">
           <div className="text-center mb-16">
             <p className="text-[10px] tracking-[0.4em] text-zinc-500 uppercase mb-4">Concierge</p>
@@ -39,27 +35,10 @@ export default function ContactPage() {
             </div>
           </div>
 
-          <div className="glass p-8 max-w-2xl mx-auto">
-            <h2 className={`${cinzel.className} text-xl gold-text mb-6 text-center`}>Send a Message</h2>
-            <form className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <input type="text" placeholder="Name" className="w-full px-4 py-3 bg-black/50 border border-white/10 text-sm text-white placeholder-zinc-600 focus:border-gold/40 focus:outline-none transition-colors" />
-                <input type="email" placeholder="Email" className="w-full px-4 py-3 bg-black/50 border border-white/10 text-sm text-white placeholder-zinc-600 focus:border-gold/40 focus:outline-none transition-colors" />
-              </div>
-              <select className="w-full px-4 py-3 bg-black/50 border border-white/10 text-sm text-zinc-400 focus:border-gold/40 focus:outline-none transition-colors">
-                <option>General Inquiry</option>
-                <option>Custom Commission</option>
-                <option>Order Support</option>
-                <option>Partnership</option>
-              </select>
-              <textarea rows={5} placeholder="Your message..." className="w-full px-4 py-3 bg-black/50 border border-white/10 text-sm text-white placeholder-zinc-600 focus:border-gold/40 focus:outline-none transition-colors"></textarea>
-              <button className="w-full py-3 text-xs tracking-[0.3em] uppercase border border-gold/40 text-gold-light hover:bg-gold/10 transition-all">
-                Send Message
-              </button>
-            </form>
-          </div>
+          <ContactForm />
         </div>
       </main>
+      <Footer />
     </div>
   );
 }
